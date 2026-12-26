@@ -165,6 +165,8 @@ function layout(snap) {
 let lt = 0; const layoutSoon = () => { if (lt) return; lt = 1; requestAnimationFrame(() => { lt = 0; const g = $("#goal").offsetHeight + "x" + $("#dock").offsetHeight; if (g !== layoutSoon.g) { layoutSoon.g = g; layout(); } }); };
 addEventListener("resize", () => { layout(true); });
 
+// 마우스로 누른 단추에 초점이 남으면 Space가 놓기 대신 단추를 다시 누른다 → 초점을 거둔다(키보드로 누른 때는 그대로)
+$("#play").addEventListener("click", (e) => { if (e.detail > 0) e.target.closest("button")?.blur(); });
 $("#menu").addEventListener("scroll", (e) => document.body.classList.toggle("scrolled", e.target.scrollTop > innerHeight * 0.5), { passive: true });
 /* ---------- 입력: 손가락·마우스 ---------- */
 const cv = $("#cv"); let drag = null; const ptrs = new Map();
