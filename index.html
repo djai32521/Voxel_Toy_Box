@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>복셀 장난감 상자 — 부순 블록 그대로 다른 장난감을 만드는 3D 퍼즐</title>
+<meta name="description" content="장난감을 톡 치면 와르르! 쏟아진 블록을 하나도 남기지 않고 다른 장난감으로 다시 만드는 무료 3D 퍼즐. 그림자 단서, 거울, 한 발로 서기, 벽 구멍까지 열네 단계. 설치와 API 키 없이 PC와 휴대폰에서 바로 할 수 있습니다.">
+<link rel="canonical" href="https://djai32521.github.io/Voxel_Toy_Box/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="복셀 장난감 상자 — 오리가 와르르, 같은 블록이 공룡으로">
+<meta property="og:description" content="블록은 하나도 늘지도 줄지도 않아요. 부순 장난감으로 다음 장난감을 만드세요. 설치 없이 바로 플레이.">
+<meta property="og:url" content="https://djai32521.github.io/Voxel_Toy_Box/">
+<meta property="og:image" content="https://djai32521.github.io/Voxel_Toy_Box/og.png">
+<meta name="theme-color" content="#26304f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2326304f'/><path d='M50 14l32 18-32 18-32-18z' fill='%23ffe08a'/><path d='M18 32l32 18v36L18 68z' fill='%23ffc62e'/><path d='M82 32L50 50v36l32-18z' fill='%23ff7f2a'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="3D toy on a turntable"></canvas>
+<header class="top">
+  <button id="homeBtn" class="brand" data-i18n="appName">복셀 장난감 상자</button>
+  <div class="tools"><span id="demoBadge" class="badge" hidden>DEMO</span><button id="soundBtn">🔊</button><input id="vol" type="range" min="0" max="100" aria-label="volume"><button id="setBtn" data-i18n="settings">설정</button><button id="langBtn" aria-label="language">EN</button><button id="keyBtn" data-i18n="apiKey">API 키</button></div>
+</header>
+<main id="menu">
+  <section class="hero" id="hero"><div class="sign"><h1 data-i18n="heroT">복셀<br>장난감 상자</h1><p data-i18n="heroD">톡 치면 와르르! 쏟아진 블록 그대로, 하나도 남기지 않고 다른 장난감을 만드세요.</p><button id="startBtn" class="primary big">첫 장난감 부수기</button><p id="heroCap" class="cap"></p></div></section>
+  <div class="page">
+    <section><h2 data-i18n="listT"></h2><p data-i18n="listD"></p><div id="stages"></div></section>
+    <section class="two"><div><h2 data-i18n="dailyT"></h2><p data-i18n="dailyD"></p><p id="dailyS" class="hl"></p><button id="dailyBtn" class="primary" data-i18n="dailyGo"></button></div>
+      <div><h2 data-i18n="freeT"></h2><p data-i18n="freeD"></p><div id="freeBox" class="seg"></div><button id="freeBtn" class="primary" data-i18n="freeGo"></button></div></section>
+    <section class="ai"><h2 data-i18n="aiT"></h2><p data-i18n="aiD"></p><form id="aiForm" class="inl"><input id="aiIn" maxlength="80" autocomplete="off"><button class="primary" id="aiBtn"></button></form><small data-i18n="aiNote"></small><div id="aiOut"></div></section>
+    <section><h2 data-i18n="dexT"></h2><p><span data-i18n="dexD"></span> <b id="dexN"></b></p><div id="dex"></div><h3 id="mineT" data-i18n="mineT"></h3><div id="mine"></div></section>
+    <aside id="ad-slot" hidden></aside>
+    <footer><p data-i18n="fict"></p><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Voxel_Toy_Box" target="_blank" rel="noopener">GitHub</a></footer>
+  </div>
+</main>
+<section id="play" hidden>
+  <div id="goal">
+    <div class="ttl"><button id="backBtn" aria-label="home"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg></button><div><b id="hName"></b><span id="hCount"></span></div></div>
+    <div id="brief"><p id="hRule"></p><div id="clues"></div><ul id="checks"></ul></div>
+  </div>
+  <div id="lay" role="slider" tabindex="0" aria-orientation="vertical"><b data-i18n="layer"></b><div id="layT"></div></div>
+  <button id="topBtn" data-i18n="topV" aria-pressed="false" hidden></button>
+  <p id="coach" role="status"></p>
+  <button id="wakeBtn" hidden></button>
+  <button id="hitBtn" class="primary" hidden></button>
+  <div id="dock">
+    <div id="pal" role="toolbar"></div>
+    <div id="modes"></div>
+    <div id="pad"></div>
+  </div>
+  <div id="result" hidden></div>
+</section>
+<section id="ending" hidden><div class="et"><div id="enP"></div><button id="enBtn" class="primary big"></button></div></section>
+<dialog id="setDlg"><form method="dialog"><h3 data-i18n="settings"></h3><div id="setRows"></div><p class="kh" data-i18n="keysHelp"></p><div class="row"><button class="primary" data-i18n="close"></button></div></form></dialog>
+<dialog id="keyDlg"><form method="dialog">
+  <h3 data-i18n="keyTitle"></h3><p data-i18n="keyHelp"></p>
+  <label>API Key<input id="keyIn" type="password" autocomplete="off"></label>
+  <label><span data-i18n="model"></span><select id="modelSel"><option value="gemini-4-neon" data-i18n="mNeon"></option><option value="gemini-4-carbon" data-i18n="mCarbon"></option><option value="gemini-helium" data-i18n="mHelium"></option><option value="custom" data-i18n="mCustom"></option></select></label>
+  <input id="modelIn" placeholder="gemini-…" hidden>
+  <div class="row"><button value="cancel" data-i18n="cancel"></button><button id="keySave" value="ok" class="primary" data-i18n="save"></button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<noscript>이 게임은 자바스크립트가 필요합니다. JavaScript is required.</noscript>
+<script src="i18n.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
